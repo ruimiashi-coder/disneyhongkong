@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>学信网</title>
     <link rel="icon" type="image/jpeg" href="icon.JPG">
     <style>
@@ -36,10 +36,55 @@
             object-fit: contain;
         }
 
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            transform: scale(0.7);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
         /* 针对小屏幕的优化 */
         @media screen and (max-width: 768px) {
             body {
                 font-size: 14px;
+            }
+
+            .modal-content {
+                max-width: 85%;
+                max-height: 85%;
             }
         }
     </style>
@@ -48,5 +93,69 @@
     <div class="container">
         <img src="page.JPG" alt="Page Content" class="page-image">
     </div>
+
+    <!-- 模态框 -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <img src="photo.jpg" alt="Photo" class="modal-image">
+        </div>
+    </div>
+
+    <script>
+        let longPressTimer;
+        let isLongPress = false;
+        const modal = document.getElementById('photoModal');
+        const longPressDuration = 500; // 长按时长：500毫秒
+
+        // 开始长按
+        function startLongPress(e) {
+            isLongPress = false;
+            longPressTimer = setTimeout(() => {
+                isLongPress = true;
+                showModal();
+            }, longPressDuration);
+        }
+
+        // 取消长按
+        function cancelLongPress(e) {
+            clearTimeout(longPressTimer);
+        }
+
+        // 显示模态框
+        function showModal() {
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+        }
+
+        // 隐藏模态框
+        function hideModal() {
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        // 移动端事件
+        document.body.addEventListener('touchstart', startLongPress, { passive: true });
+        document.body.addEventListener('touchend', cancelLongPress, { passive: true });
+        document.body.addEventListener('touchmove', cancelLongPress, { passive: true });
+
+        // 桌面端事件
+        document.body.addEventListener('mousedown', startLongPress);
+        document.body.addEventListener('mouseup', cancelLongPress);
+        document.body.addEventListener('mousemove', cancelLongPress);
+
+        // 点击模态框关闭
+        modal.addEventListener('click', (e) => {
+            hideModal();
+        });
+
+        // 阻止模态框内容的默认行为
+        modal.addEventListener('touchstart', (e) => {
+            e.stopPropagation();
+        }, { passive: false });
+    </script>
 </body>
 </html>
